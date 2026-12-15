@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Barbearia Junim • Totem Autoatendimento</title>
+
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#050608">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/jpeg" href="./logo.jpg">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden !important;
+            background: radial-gradient(circle at 15% 15%, #0f172a 0%, #050608 55%, #020305 100%);
+            color: #F8FAFC;
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        .obsidian-panel {
+            background: rgba(14, 17, 26, 0.78);
+            backdrop-filter: blur(24px) saturate(160%);
+            -webkit-backdrop-filter: blur(24px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.75);
+        }
+
+        .card-tile {
+            background: linear-gradient(145deg, rgba(24, 29, 43, 0.9) 0%, rgba(11, 14, 22, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .card-tile:hover {
+            border-color: rgba(0, 242, 254, 0.45);
+            box-shadow: 0 10px 25px -5px rgba(0, 242, 254, 0.15);
+        }
+
+        .card-tile:active {
+            transform: scale(0.95);
+            border-color: #00F2FE;
+        }
+
+        .black-vip-btn {
+            background: linear-gradient(135deg, #1e2230 0%, #090b10 60%, #1c1917 100%);
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.25); border-radius: 99px; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printFallbackArea, #printFallbackArea * { visibility: visible; }
+            #printFallbackArea {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 58mm;
+                color: #000 !important;
+                background: #fff !important;
+                font-family: monospace;
+                font-size: 12px;
+                padding: 2mm;
+            }
+            @page { size: 58mm auto; margin: 0; }
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between p-3 md:p-4 select-none relative">
+
+    <!-- LUZES AMBIENTE DE FUNDO -->
+    <div class="pointer-events-none fixed -top-24 -left-24 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl"></div>
+    <div class="pointer-events-none fixed -bottom-24 -right-24 w-96 h-96 rounded-full bg-amber-500/10 blur-3xl"></div>
+
+    <!-- ÁREA OCULTA PARA IMPRESSÃO FALLBACK WINDOWS -->
+    <div id="printFallbackArea" class="hidden"></div>
+
+    <!-- TOAST NOTIFICAÇÃO -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[120] hidden px-6 py-3.5 rounded-2xl font-bold text-sm shadow-2xl border backdrop-blur-xl"></div>
+
+    <!-- ===================================================================== -->
+    <!-- TELA DE DESCANSO / BOAS-VINDAS COM A SUA LOGO.JPG EM DESTAQUE         -->
+    <!-- ===================================================================== -->
+    <div id="welcomeOverlay" onclick="iniciarAtendimentoTotem()" class="fixed inset-0 z-[90] bg-[#050608]/95 backdrop-blur-2xl flex flex-col items-center justify-center p-8 cursor-pointer transition-opacity duration-500">
+        <div class="relative mb-6">
+            <div class="absolute -inset-3 rounded-full bg-gradient-to-tr from-cyan-400 via-blue-500 to-amber-400 opacity-40 blur-xl animate-pulse"></div>
+            <div class="relative w-48 h-48 md:w-56 md:h-56 rounded-full p-1.5 bg-gradient-to-tr from-cyan-400 via-white/20 to-amber-400 shadow-2xl">
+                <img 
+                    src="./logo.jpg" 
+                    alt="Logo Barbearia Junim" 
+                    class="w-full h-full object-cover rounded-full bg-black"
+                    onerror="this.onerror=null; this.src='./icon.png';"
+                />
+            </div>
+        </div>
+
+        <h1 class="font-['Space_Grotesk'] text-3xl md:text-4xl font-black tracking-wider uppercase text-white text-center">
+            Barbearia <span class="text-cyan-400">Junim</span>
+        </h1>
+        <p class="text-sm text-slate-400 mt-1 tracking-widest uppercase font-semibold">Autoatendimento & Pagamento Rápido</p>
+
+        <div class="mt-8 px-8 py-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-cyan-500 to-blue-600 text-black font-black text-base tracking-wide shadow-2xl shadow-cyan-500/30 flex items-center gap-3 animate-bounce">
+            <i class="ph ph-hand-tap text-2xl"></i>
+            <span>TOQUE NA TELA PARA INICIAR</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- HEADER SUPERIOR COM LOGO.JPG + BOTÕES ESPECIAIS                       -->
+    <!-- ===================================================================== -->
+    <header class="flex items-center justify-between px-4 py-2.5 obsidian-panel rounded-2xl shrink-0 mb-3 z-10">
+        <div class="flex items-center gap-3.5 cursor-pointer" onclick="mostrarTelaDescanso()">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-400 to-amber-400 p-[2px] shadow-lg shadow-cyan-500/15 shrink-0">
+                <img 
+                    src="./logo.jpg" 
+                    alt="Logo Barbearia Junim" 
+                    class="w-full h-full object-cover rounded-[14px] bg-black"
+                    onerror="this.onerror=null; this.src='./icon.png';"
+                />
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-['Space_Grotesk'] font-black text-lg tracking-wider uppercase text-white">Barbearia Junim</h1>
+                    <span class="text-[10px] font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 px-2.5 py-0.5 rounded-full font-bold">AUTOATENDIMENTO</span>
+                </div>
+                <p class="text-xs text-slate-400">Escolha o serviço, digite um valor avulso ou quite seu Cartão Black</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+            <!-- BOTÃO VALOR MANUAL -->
+            <button onclick="abrirModalManual()" class="px-4 py-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-300 font-extrabold text-xs flex items-center gap-2 active:scale-95 transition-all shadow-lg">
+                <i class="ph ph-calculator text-lg"></i>
+                <span>Valor Manual</span>
+            </button>
+
+            <!-- BOTÃO CARTÃO BLACK VIP -->
+            <button onclick="abrirModalBlack()" class="black-vip-btn px-4 py-3 rounded-xl text-amber-300 font-extrabold text-xs flex items-center gap-2 active:scale-95 transition-all">
+                <i class="ph ph-crown text-lg text-amber-400"></i>
+                <span>Cartão Black</span>
+            </button>
+
+            <!-- BOTÃO IMPRESSORA BLUETOOTH MTP-II -->
+            <button id="btnPrinter" onclick="conectarImpressora()" class="px-3.5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 font-bold text-xs flex items-center gap-2 active:scale-95 transition-all">
+                <i class="ph ph-printer text-lg text-cyan-400"></i>
+                <span id="printerStatusText">Impressora</span>
+            </button>
+
+            <!-- BOTÃO TELA CHEIA -->
+            <button onclick="ativarTelaCheia()" class="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 active:scale-95" title="Tela Cheia">
+                <i class="ph ph-corners-out text-lg"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- ÁREA PRINCIPAL HORIZONTAL (ESQUERDA: SERVIÇOS | DIREITA: CARRINHO)    -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 grid grid-cols-12 gap-3.5 min-h-0 z-10">
+
+        <!-- COLUNA ESQUERDA (8 COLUNAS): GRADE ESTILO MCDONALD'S -->
+        <section class="col-span-8 obsidian-panel rounded-3xl p-4 flex flex-col min-h-0">
+            <!-- ABAS DE CATEGORIA -->
+            <div class="flex items-center gap-2 mb-3.5 shrink-0">
+                <button onclick="filtrarCategoria('todos')" id="cat-todos" class="cat-btn px-4 py-2.5 rounded-xl text-xs font-black bg-cyan-400 text-black shadow-lg shadow-cyan-500/20">Todos os Itens</button>
+                <button onclick="filtrarCategoria('corte')" id="cat-corte" class="cat-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10">Cortes & Barba</button>
+                <button onclick="filtrarCategoria('bebida')" id="cat-bebida" class="cat-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10">Bebidas</button>
+                <button onclick="filtrarCategoria('produto')" id="cat-produto" class="cat-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10">Produtos</button>
+            </div>
+
+            <!-- GRADE DE BOTÕES CLICÁVEIS -->
+            <div id="gridServicos" class="grid grid-cols-3 gap-3 overflow-y-auto pr-1 flex-1 content-start"></div>
+        </section>
+
+        <!-- COLUNA DIREITA (4 COLUNAS): RESUMO DO PEDIDO & PAGAMENTO PIX -->
+        <aside class="col-span-4 obsidian-panel rounded-3xl p-4 flex flex-col justify-between min-h-0 border-l-2 border-l-cyan-400/60">
+            <div class="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
+                <h2 class="font-extrabold text-sm uppercase tracking-wider text-white flex items-center gap-2">
+                    <i class="ph ph-shopping-bag-open text-cyan-400 text-xl"></i>
+                    Seu Pedido
+                </h2>
+                <button onclick="limparCarrinho()" class="text-xs font-bold text-rose-400 hover:text-rose-300 px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/25 active:scale-95">
+                    Limpar
+                </button>
+            </div>
+
+            <!-- LISTA DE ITENS SELECIONADOS -->
+            <div id="listaCarrinho" class="flex-1 overflow-y-auto py-2 space-y-2 my-1"></div>
+
+            <!-- RODAPÉ TOTAL + BOTÃO PAGAR PIX -->
+            <div class="pt-3 border-t border-white/10 space-y-3 shrink-0">
+                <div class="flex items-center justify-between bg-black/60 px-4 py-3.5 rounded-2xl border border-white/10">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase text-slate-400 block">Total a Pagar</span>
+                        <span id="qtdItensDisplay" class="text-[10px] text-cyan-400 font-semibold">0 itens selecionados</span>
+                    </div>
+                    <span id="totalCarrinhoDisplay" class="text-3xl font-black font-mono text-emerald-400">R$ 0,00</span>
+                </div>
+
+                <button id="btnFinalizarPix" onclick="iniciarPagamentoServicos()" disabled class="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-cyan-500 to-blue-600 disabled:opacity-35 disabled:pointer-events-none text-black font-black text-base tracking-wide shadow-xl shadow-cyan-500/25 flex items-center justify-center gap-2.5 active:scale-95 transition-all">
+                    <i class="ph ph-qr-code text-2xl"></i>
+                    <span>FINALIZAR NO PIX</span>
+                </button>
+            </div>
+        </aside>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: VALOR MANUAL (IMPRIME APENAS O VALOR)                        -->
+    <!-- ===================================================================== -->
+    <div id="modalManual" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-4">
+        <div class="obsidian-panel w-full max-w-md rounded-3xl p-6 border border-amber-400/40 space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="font-extrabold text-lg text-amber-300 flex items-center gap-2">
+                    <i class="ph ph-calculator text-2xl"></i> Pagamento Valor Manual
+                </h3>
+                <button onclick="fecharModais()" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-slate-300">
+                    <i class="ph ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <div class="bg-black/75 border border-white/15 rounded-2xl p-4 text-right">
+                <p class="text-[11px] text-slate-400 uppercase font-bold">Na impressão sairá apenas o valor pago</p>
+                <div id="manualDisplay" class="text-4xl font-black font-mono text-white mt-1">R$ 0,00</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 font-mono text-xl font-black">
+                <button onclick="digitarManual('1')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">1</button>
+                <button onclick="digitarManual('2')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">2</button>
+                <button onclick="digitarManual('3')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">3</button>
+                <button onclick="digitarManual('4')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">4</button>
+                <button onclick="digitarManual('5')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">5</button>
+                <button onclick="digitarManual('6')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">6</button>
+                <button onclick="digitarManual('7')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">7</button>
+                <button onclick="digitarManual('8')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">8</button>
+                <button onclick="digitarManual('9')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">9</button>
+                <button onclick="limparManual()" class="py-3.5 rounded-xl bg-rose-500/20 text-rose-300 text-sm font-sans font-extrabold active:scale-95">LIMPAR</button>
+                <button onclick="digitarManual('0')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">0</button>
+                <button onclick="apagarManual()" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center active:scale-95"><i class="ph ph-backspace"></i></button>
+            </div>
+
+            <button onclick="confirmarPixManual()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-black font-black text-base shadow-xl active:scale-95">
+                GERAR QR CODE PIX
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: CARTÃO BLACK VIP (LISTA CLICÁVEL + BUSCA POR NOME OU ID)     -->
+    <!-- ===================================================================== -->
+    <div id="modalBlack" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-4">
+        <div class="obsidian-panel w-full max-w-2xl rounded-3xl p-6 border border-amber-400/40 space-y-4">
+            <div class="flex justify-between items-center border-b border-white/10 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400">
+                        <i class="ph ph-crown text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-base text-white">Quitar Fatura • Cartão Black VIP</h3>
+                        <p class="text-[11px] text-slate-400">Toque no seu nome abaixo ou busque pelo ID / Nome</p>
+                    </div>
+                </div>
+                <button onclick="fecharModais()" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-slate-300">
+                    <i class="ph ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <!-- BUSCA POR NOME OU ID -->
+            <div class="flex gap-2">
+                <input type="text" id="inputBuscaBlack" placeholder="Digite o Nome ou número do ID (ex: 2, warlan, vinicio)..." class="flex-1 bg-black/80 border border-white/20 focus:border-amber-400 rounded-2xl px-4 py-3 text-white text-sm font-semibold outline-none select-text">
+                <button onclick="consultarClienteBlack()" id="btnBuscarBlack" class="px-6 py-3 rounded-2xl bg-amber-400 text-black font-extrabold text-sm active:scale-95">
+                    Consultar
+                </button>
+            </div>
+
+            <!-- BOTÕES RÁPIDOS DOS CLIENTES BLACK DA ABA "conf" -->
+            <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Clientes Cadastrados (Toque para abrir):</p>
+                <div id="chipsClientesBlack" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1">
+                    <span class="text-xs text-slate-500">Carregando lista da planilha...</span>
+                </div>
+            </div>
+
+            <!-- DETALHAMENTO DO CLIENTE SELECIONADO -->
+            <div id="resultadoBlack" class="hidden bg-black/65 border border-amber-400/30 rounded-2xl p-4 space-y-3">
+                <div class="flex justify-between items-center border-b border-white/10 pb-3">
+                    <div>
+                        <span id="blackClienteIdBadge" class="text-[10px] font-mono uppercase tracking-widest text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-400/30">ID #--</span>
+                        <h4 id="blackClienteNome" class="text-2xl font-black text-white uppercase mt-1">--</h4>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] uppercase text-slate-400 font-bold">Total a Quitar</span>
+                        <p id="blackClienteSaldo" class="text-3xl font-black font-mono text-cyan-400">R$ 0,00</p>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase mb-1.5">Lançamentos na fatura (conferência no tablet — na impressão sai apenas a quitação):</p>
+                    <div id="blackItensLista" class="max-h-28 overflow-y-auto space-y-1 text-xs text-slate-300 bg-black/50 p-3 rounded-xl border border-white/5"></div>
+                </div>
+
+                <button id="btnPagarFaturaBlack" onclick="iniciarPixBlack()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-black font-black text-base shadow-xl active:scale-95 flex items-center justify-center gap-2">
+                    <i class="ph ph-qr-code text-2xl"></i>
+                    <span>GERAR PIX DE QUITAÇÃO</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: QR CODE PIX DINÂMICO + PERGUNTA SE DESEJA IMPRIMIR OU NÃO    -->
+    <!-- ===================================================================== -->
+    <div id="modalPix" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-2xl flex items-center justify-center p-4">
+        <div class="obsidian-panel w-full max-w-2xl rounded-3xl p-6 border border-cyan-400/40 relative">
+            <button onclick="cancelarModalPix()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-slate-300">
+                <i class="ph ph-x text-xl"></i>
+            </button>
+
+            <!-- TELA A: QR CODE AGUARDANDO PAGAMENTO -->
+            <div id="pixAguardandoView" class="grid grid-cols-12 gap-6 items-center">
+                <div class="col-span-5 flex flex-col items-center">
+                    <div class="bg-white p-3 rounded-3xl shadow-2xl shadow-cyan-500/20 w-56 h-56 flex items-center justify-center">
+                        <img id="imgQrCodePix" src="" alt="QR Code PIX" class="w-full h-full object-contain">
+                    </div>
+                    <span class="mt-3 text-xs font-mono text-cyan-300 flex items-center gap-1.5 animate-pulse font-bold">
+                        <i class="ph ph-spinner-gap animate-spin text-base"></i> Aguardando pagamento...
+                    </span>
+                </div>
+
+                <div class="col-span-7 space-y-4">
+                    <div>
+                        <span id="pixBadgeTipo" class="text-[11px] font-mono uppercase px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 font-bold">Pagamento PIX</span>
+                        <h3 class="text-xl font-extrabold text-white mt-2">Aponte a câmera do seu banco para o QR Code</h3>
+                        <p class="text-xs text-slate-400 mt-1">Assim que o PIX concluir, a confirmação aparecerá automaticamente aqui.</p>
+                    </div>
+
+                    <div class="bg-black/65 border border-white/10 rounded-2xl p-4">
+                        <p class="text-xs text-slate-400 uppercase font-bold">Valor Total</p>
+                        <p id="pixValorModal" class="text-4xl font-black font-mono text-emerald-400 mt-0.5">R$ 0,00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TELA B: PAGO! ESCOLHER IMPRIMIR OU NÃO -->
+            <div id="pixAprovadoView" class="hidden text-center py-4 space-y-5">
+                <div class="w-20 h-20 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-400 mx-auto shadow-2xl shadow-emerald-500/30">
+                    <i class="ph ph-check-bold text-4xl"></i>
+                </div>
+
+                <div>
+                    <h3 class="text-3xl font-black text-white">Pagamento Confirmado!</h3>
+                    <p id="pixConfirmadoSub" class="text-sm text-emerald-300 font-semibold mt-1">Recebido com sucesso via PIX.</p>
+                </div>
+
+                <div class="bg-black/55 border border-white/10 rounded-2xl p-4 max-w-md mx-auto">
+                    <p class="text-sm font-bold text-white mb-3">Deseja imprimir a via do comprovante?</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="imprimirViaConfirmada()" class="py-4 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-500 text-black font-black text-base flex items-center justify-center gap-2 shadow-xl active:scale-95">
+                            <i class="ph ph-printer text-2xl"></i>
+                            <span>SIM, IMPRIMIR</span>
+                        </button>
+                        <button onclick="finalizarSemImprimir()" class="py-4 px-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-extrabold text-base flex items-center justify-center gap-2 active:scale-95">
+                            <i class="ph ph-x-circle text-2xl"></i>
+                            <span>NÃO IMPRIMIR</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // COLE AQUI A URL /exec DO SEU GOOGLE APPS SCRIPT
+        // =========================================================================
+        const API_TOTEM_URL = "https://script.google.com/macros/s/AKfycbwqYjNbtv54d5PtXQYaFORPbrF3TMrVSk3rluji7KuAjiyU3Vl06il-LJitNCie1HVmqg/exec";
+
+        // =========================================================================
+        // CATÁLOGO ESTILO MCDONALD'S (EDITE NOMES E PREÇOS COMO QUISER)
+        // =========================================================================
+        const CATALOGO = [
+            { id: 1, nome: "Degradê", preco: 35.00, cat: "corte", icone: "ph-scissors" },
+            { id: 2, nome: "Social Tesoura", preco: 25.00, cat: "corte", icone: "ph-scissors" },
+            { id: 3, nome: "Barba", preco: 15.00, cat: "corte", icone: "ph-user" },
+            { id: 4, nome: "Degradê e Barba", preco: 50.00, cat: "corte", icone: "ph-sparkle" },
+            { id: 5, nome: "Sobrancelha", preco: 5.00, cat: "corte", icone: "ph-eye" },
+            { id: 6, nome: "Social so Maquina", preco: 15.00, cat: "corte", icone: "ph-scissors" },
+            { id: 7, nome: "Bebida / Refri", preco: 4.00, cat: "bebida", icone: "ph-brandy" },
+            { id: 8, nome: "Toddynho", preco: 2.00, cat: "bebida", icone: "ph-coffee" },
+            { id: 9, nome: "Pomada", preco: 20.00, cat: "produto", icone: "ph-jar" }
+        ];
+
+        let carrinho = [];
+        let categoriaAtual = "todos";
+        let manualCentavos = "";
+        let clienteBlackAtual = null;
+        let pollingInterval = null;
+        let vendaAtualParaImpressao = null;
+        let bluetoothCharacteristic = null;
+
+        // =========================================================================
+        // INICIALIZAÇÃO & TELA CHEIA
+        // =========================================================================
+        window.addEventListener("DOMContentLoaded", () => {
+            renderizarCatalogo();
+            atualizarCarrinhoUI();
+            manterTelaAcesa();
+        });
+
+        function iniciarAtendimentoTotem() {
+            const welcome = document.getElementById("welcomeOverlay");
+            welcome.style.opacity = "0";
+            setTimeout(() => welcome.classList.add("hidden"), 400);
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            }
+        }
+
+        function mostrarTelaDescanso() {
+            const welcome = document.getElementById("welcomeOverlay");
+            welcome.classList.remove("hidden");
+            setTimeout(() => welcome.style.opacity = "1", 20);
+        }
+
+        async function manterTelaAcesa() {
+            try {
+                if ("wakeLock" in navigator) await navigator.wakeLock.request("screen");
+            } catch (e) {}
+        }
+
+        function ativarTelaCheia() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        function showToast(msg, erro = false) {
+            const t = document.getElementById("toast");
+            t.innerText = msg;
+            t.className = `fixed top-5 left-1/2 -translate-x-1/2 z-[120] px-6 py-3.5 rounded-2xl font-bold text-sm shadow-2xl border backdrop-blur-xl ${
+                erro ? "bg-rose-500/25 border-rose-400 text-rose-200" : "bg-cyan-500/20 border-cyan-400 text-cyan-200"
+            }`;
+            t.classList.remove("hidden");
+            setTimeout(() => t.classList.add("hidden"), 3000);
+        }
+
+        // =========================================================================
+        // CATÁLOGO & CARRINHO (MODO SERVIÇOS)
+        // =========================================================================
+        function filtrarCategoria(cat) {
+            categoriaAtual = cat;
+            document.querySelectorAll(".cat-btn").forEach(btn => {
+                btn.className = "cat-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10";
+            });
+            document.getElementById(`cat-${cat}`).className = "cat-btn px-4 py-2.5 rounded-xl text-xs font-black bg-cyan-400 text-black shadow-lg shadow-cyan-500/20";
+            renderizarCatalogo();
+        }
+
+        function renderizarCatalogo() {
+            const grid = document.getElementById("gridServicos");
+            const filtrados = categoriaAtual === "todos" ? CATALOGO : CATALOGO.filter(i => i.cat === categoriaAtual);
+
+            grid.innerHTML = filtrados.map(item => `
+                <button onclick="adicionarAoCarrinho(${item.id})" class="card-tile rounded-2xl p-4 text-left flex flex-col justify-between h-28 shadow-lg">
+                    <div class="flex items-start justify-between w-full">
+                        <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400">
+                            <i class="ph ${item.icone} text-xl"></i>
+                        </div>
+                        <span class="font-mono font-black text-base text-emerald-400">R$ ${item.preco.toFixed(2).replace('.', ',')}</span>
+                    </div>
+                    <p class="font-extrabold text-sm text-white leading-tight mt-2">${item.nome}</p>
+                </button>
+            `).join("");
+        }
+
+        function adicionarAoCarrinho(id) {
+            const prod = CATALOGO.find(i => i.id === id);
+            if (!prod) return;
+            const existente = carrinho.find(c => c.id === id);
+            if (existente) {
+                existente.qtd += 1;
+            } else {
+                carrinho.push({ ...prod, qtd: 1 });
+            }
+            atualizarCarrinhoUI();
+        }
+
+        function alterarQtd(id, delta) {
+            const idx = carrinho.findIndex(c => c.id === id);
+            if (idx === -1) return;
+            carrinho[idx].qtd += delta;
+            if (carrinho[idx].qtd <= 0) carrinho.splice(idx, 1);
+            atualizarCarrinhoUI();
+        }
+
+        function limparCarrinho() {
+            carrinho = [];
+            atualizarCarrinhoUI();
+        }
+
+        function atualizarCarrinhoUI() {
+            const lista = document.getElementById("listaCarrinho");
+            const totalEl = document.getElementById("totalCarrinhoDisplay");
+            const qtdEl = document.getElementById("qtdItensDisplay");
+            const btnPix = document.getElementById("btnFinalizarPix");
+
+            if (carrinho.length === 0) {
+                lista.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-slate-500 text-center px-4">
+                        <i class="ph ph-hand-tap text-4xl mb-2 text-cyan-400/40"></i>
+                        <p class="text-xs font-semibold">Toque nos cards ao lado para somar</p>
+                    </div>`;
+                totalEl.innerText = "R$ 0,00";
+                qtdEl.innerText = "0 itens selecionados";
+                btnPix.disabled = true;
+                return;
+            }
+
+            let total = 0;
+            let totalQtd = 0;
+            lista.innerHTML = carrinho.map(item => {
+                const sub = item.preco * item.qtd;
+                total += sub;
+                totalQtd += item.qtd;
+                return `
+                    <div class="bg-black/55 border border-white/10 rounded-xl p-3 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-white truncate">${item.nome}</p>
+                            <p class="text-[11px] font-mono text-cyan-300">R$ ${sub.toFixed(2).replace('.', ',')}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="alterarQtd(${item.id}, -1)" class="w-8 h-8 rounded-lg bg-white/10 font-black text-sm flex items-center justify-center">-</button>
+                            <span class="w-5 text-center font-mono text-xs font-bold">${item.qtd}</span>
+                            <button onclick="alterarQtd(${item.id}, 1)" class="w-8 h-8 rounded-lg bg-cyan-400 text-black font-black text-sm flex items-center justify-center">+</button>
+                        </div>
+                    </div>`;
+            }).join("");
+
+            totalEl.innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+            qtdEl.innerText = `${totalQtd} ${totalQtd === 1 ? 'item selecionado' : 'itens selecionados'}`;
+            btnPix.disabled = false;
+        }
+
+        // =========================================================================
+        // MODO 2: VALOR MANUAL (IMPRIME APENAS O VALOR)
+        // =========================================================================
+        function abrirModalManual() {
+            manualCentavos = "";
+            atualizarDisplayManual();
+            document.getElementById("modalManual").classList.remove("hidden");
+        }
+
+        function digitarManual(digito) {
+            if (manualCentavos.length >= 7) return;
+            manualCentavos += digito;
+            atualizarDisplayManual();
+        }
+
+        function apagarManual() {
+            manualCentavos = manualCentavos.slice(0, -1);
+            atualizarDisplayManual();
+        }
+
+        function limparManual() {
+            manualCentavos = "";
+            atualizarDisplayManual();
+        }
+
+        function atualizarDisplayManual() {
+            const val = (parseInt(manualCentavos || "0", 10) / 100);
+            document.getElementById("manualDisplay").innerText = `R$ ${val.toFixed(2).replace('.', ',')}`;
+        }
+
+        function confirmarPixManual() {
+            const valor = (parseInt(manualCentavos || "0", 10) / 100);
+            if (valor <= 0) {
+                showToast("Digite um valor maior que zero!", true);
+                return;
+            }
+            fecharModais();
+            abrirCheckoutPix({
+                tipoVenda: "MANUAL",
+                valor: valor,
+                descricao: "Barbearia Junim - Pagamento Avulso",
+                itens: [],
+                clienteBlack: null
+            });
+        }
+
+        // =========================================================================
+        // MODO 3: CARTÃO BLACK VIP (LISTA + BUSCA + SALDO + QUITAÇÃO)
+        // =========================================================================
+        async function abrirModalBlack() {
+            clienteBlackAtual = null;
+            document.getElementById("inputBuscaBlack").value = "";
+            document.getElementById("resultadoBlack").classList.add("hidden");
+            document.getElementById("modalBlack").classList.remove("hidden");
+
+            const chipsEl = document.getElementById("chipsClientesBlack");
+            chipsEl.innerHTML = `<span class="text-xs text-cyan-300 animate-pulse">Carregando clientes Black...</span>`;
+
+            try {
+                const res = await fetch(API_TOTEM_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ acao: "listarBlacks" })
+                });
+                const data = await res.json();
+                if (data.clientes && data.clientes.length > 0) {
+                    chipsEl.innerHTML = data.clientes.map(c => `
+                        <button onclick="selecionarChipBlack('${c.nome}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all active:scale-95 ${
+                            c.pago
+                            ? "bg-emerald-500/10 border-emerald-400/30 text-emerald-300"
+                            : "bg-white/10 hover:bg-amber-400 hover:text-black border-white/15 text-white"
+                        }">
+                            #${c.id} ${c.nome.toUpperCase()} ${c.pago ? "✓" : ""}
+                        </button>
+                    `).join("");
+                } else {
+                    chipsEl.innerHTML = `<span class="text-xs text-slate-400">Nenhum cliente encontrado na aba conf.</span>`;
+                }
+            } catch (e) {
+                chipsEl.innerHTML = `<span class="text-xs text-rose-400">Verifique a URL do Apps Script.</span>`;
+            }
+        }
+
+        function selecionarChipBlack(nome) {
+            document.getElementById("inputBuscaBlack").value = nome;
+            consultarClienteBlack();
+        }
+
+        async function consultarClienteBlack() {
+            const busca = document.getElementById("inputBuscaBlack").value.trim();
+            if (!busca) return;
+
+            const btn = document.getElementById("btnBuscarBlack");
+            btn.disabled = true;
+            btn.innerText = "Lendo...";
+
+            try {
+                const res = await fetch(API_TOTEM_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ acao: "buscarBlack", busca: busca })
+                });
+                const data = await res.json();
+
+                btn.disabled = false;
+                btn.innerText = "Consultar";
+
+                if (!data.found) {
+                    showToast(data.erro || "Cliente não encontrado!", true);
+                    document.getElementById("resultadoBlack").classList.add("hidden");
+                    return;
+                }
+
+                clienteBlackAtual = data;
+                document.getElementById("blackClienteIdBadge").innerText = `ID #${data.id} • Venc. Dia ${data.vencimento}`;
+                document.getElementById("blackClienteNome").innerText = data.nome;
+                document.getElementById("blackClienteSaldo").innerText = `R$ ${data.saldo.toFixed(2).replace('.', ',')}`;
+
+                const listaEl = document.getElementById("blackItensLista");
+                if (data.jaPago || data.saldo <= 0) {
+                    listaEl.innerHTML = `<p class="text-emerald-400 font-bold">Fatura já está quitada (R$ 0,00).</p>`;
+                    document.getElementById("btnPagarFaturaBlack").disabled = true;
+                    document.getElementById("btnPagarFaturaBlack").classList.add("opacity-40");
+                } else {
+                    listaEl.innerHTML = data.itens.length > 0
+                        ? data.itens.map(i => `
+                            <div class="flex justify-between items-center py-1 border-b border-white/5">
+                                <span>${i.texto}</span>
+                                <span class="text-[10px] text-slate-400 font-mono">${i.data || ""}</span>
+                            </div>`).join("")
+                        : `<p>Saldo em aberto na fatura.</p>`;
+                    document.getElementById("btnPagarFaturaBlack").disabled = false;
+                    document.getElementById("btnPagarFaturaBlack").classList.remove("opacity-40");
+                }
+
+                document.getElementById("resultadoBlack").classList.remove("hidden");
+            } catch (e) {
+                btn.disabled = false;
+                btn.innerText = "Consultar";
+                showToast("Erro ao ler planilha Black.", true);
+            }
+        }
+
+        function iniciarPixBlack() {
+            if (!clienteBlackAtual || clienteBlackAtual.saldo <= 0) return;
+            const dados = {
+                tipoVenda: "BLACK",
+                valor: clienteBlackAtual.saldo,
+                descricao: `Quitacao Cartao Black - ${clienteBlackAtual.nome}`,
+                itens: [],
+                clienteBlack: clienteBlackAtual.nome
+            };
+            fecharModais();
+            abrirCheckoutPix(dados);
+        }
+
+        // =========================================================================
+        // FLUXO PIX DINÂMICO MERCADO PAGO + POLLING
+        // =========================================================================
+        function iniciarPagamentoServicos() {
+            if (carrinho.length === 0) return;
+            const valor = carrinho.reduce((acc, i) => acc + (i.preco * i.qtd), 0);
+            const resumo = carrinho.map(i => `${i.qtd}x ${i.nome}`).join(", ");
+            abrirCheckoutPix({
+                tipoVenda: "SERVICOS",
+                valor: valor,
+                descricao: resumo,
+                itens: [...carrinho],
+                clienteBlack: null
+            });
+        }
+
+        async function abrirCheckoutPix(configVenda) {
+            vendaAtualParaImpressao = { ...configVenda, paymentId: null };
+
+            document.getElementById("pixAguardandoView").classList.remove("hidden");
+            document.getElementById("pixAprovadoView").classList.add("hidden");
+            document.getElementById("imgQrCodePix").src = "";
+            document.getElementById("pixValorModal").innerText = `R$ ${configVenda.valor.toFixed(2).replace('.', ',')}`;
+            document.getElementById("pixBadgeTipo").innerText =
+                configVenda.tipoVenda === "BLACK" ? `QUITAÇÃO CARTÃO BLACK • ${configVenda.clienteBlack.toUpperCase()}` :
+                configVenda.tipoVenda === "MANUAL" ? "PAGAMENTO VALOR MANUAL" : "SERVIÇOS & PRODUTOS";
+
+            document.getElementById("modalPix").classList.remove("hidden");
+
+            try {
+                const res = await fetch(API_TOTEM_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        acao: "gerarPix",
+                        valor: configVenda.valor,
+                        descricao: configVenda.descricao
+                    })
+                });
+                const data = await res.json();
+
+                if (data.erro || !data.payment_id) {
+                    showToast(data.erro || "Falha ao gerar QR Code PIX", true);
+                    cancelarModalPix();
+                    return;
+                }
+
+                vendaAtualParaImpressao.paymentId = data.payment_id;
+                document.getElementById("imgQrCodePix").src = `data:image/png;base64,${data.qr_code_base64}`;
+                iniciarPollingPix();
+            } catch (e) {
+                showToast("Erro de conexão com o Apps Script.", true);
+                cancelarModalPix();
+            }
+        }
+
+        function iniciarPollingPix() {
+            if (pollingInterval) clearInterval(pollingInterval);
+
+            pollingInterval = setInterval(async () => {
+                if (!vendaAtualParaImpressao || !vendaAtualParaImpressao.paymentId) return;
+
+                try {
+                    const res = await fetch(API_TOTEM_URL, {
+                        method: "POST",
+                        body: JSON.stringify({
+                            acao: "checarPix",
+                            paymentId: vendaAtualParaImpressao.paymentId,
+                            tipoVenda: vendaAtualParaImpressao.tipoVenda,
+                            clienteBlack: vendaAtualParaImpressao.clienteBlack,
+                            valor: vendaAtualParaImpressao.valor,
+                            resumo: vendaAtualParaImpressao.descricao
+                        })
+                    });
+                    const data = await res.json();
+
+                    if (data.status === "approved") {
+                        clearInterval(pollingInterval);
+                        pollingInterval = null;
+                        exibirTelaPagamentoAprovado();
+                    }
+                } catch (e) {}
+            }, 3000);
+        }
+
+        function exibirTelaPagamentoAprovado() {
+            document.getElementById("pixAguardandoView").classList.add("hidden");
+            document.getElementById("pixAprovadoView").classList.remove("hidden");
+
+            if (vendaAtualParaImpressao.tipoVenda === "BLACK") {
+                document.getElementById("pixConfirmadoSub").innerText = `Fatura Cartão Black de ${vendaAtualParaImpressao.clienteBlack.toUpperCase()} quitada na planilha!`;
+            } else {
+                document.getElementById("pixConfirmadoSub").innerText = `Valor de R$ ${vendaAtualParaImpressao.valor.toFixed(2).replace('.', ',')} confirmado com sucesso!`;
+                limparCarrinho();
+            }
+        }
+
+        function cancelarModalPix() {
+            if (pollingInterval) clearInterval(pollingInterval);
+            pollingInterval = null;
+            document.getElementById("modalPix").classList.add("hidden");
+        }
+
+        function fecharModais() {
+            document.getElementById("modalManual").classList.add("hidden");
+            document.getElementById("modalBlack").classList.add("hidden");
+        }
+
+        function finalizarSemImprimir() {
+            vendaAtualParaImpressao = null;
+            cancelarModalPix();
+            showToast("Atendimento concluído!");
+        }
+
+        // =========================================================================
+        // IMPRESSÃO TÉRMICA 58MM (MTP-II BLUETOOTH + FALLBACK WINDOWS)
+        // =========================================================================
+        async function conectarImpressora() {
+            try {
+                const device = await navigator.bluetooth.requestDevice({
+                    filters: [{ namePrefix: "MTP" }],
+                    optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb"]
+                });
+                const server = await device.gatt.connect();
+                const service = await server.getPrimaryService("000018f0-0000-1000-8000-00805f9b34fb");
+                const chars = await service.getCharacteristics();
+                bluetoothCharacteristic = chars.find(c => c.properties.write || c.properties.writeWithoutResponse);
+
+                document.getElementById("printerStatusText").innerText = "MTP-II OK";
+                document.getElementById("btnPrinter").classList.add("border-emerald-400/50", "text-emerald-300");
+                showToast("Impressora MTP-II conectada!");
+            } catch (e) {
+                showToast("Não foi possível conectar via Bluetooth.", true);
+            }
+        }
+
+        async function imprimirViaConfirmada() {
+            if (!vendaAtualParaImpressao) return;
+
+            const v = vendaAtualParaImpressao;
+            const agora = new Date().toLocaleString("pt-BR");
+            const ESC = "\x1B", GS = "\x1D";
+
+            let linhasCorpo = [];
+
+            if (v.tipoVenda === "SERVICOS") {
+                linhasCorpo.push("SERVICOS / PRODUTOS:\n");
+                v.itens.forEach(item => {
+                    const sub = (item.preco * item.qtd).toFixed(2).replace(".", ",");
+                    linhasCorpo.push(`${item.qtd}x ${item.nome} - R$ ${sub}\n`);
+                });
+                linhasCorpo.push("--------------------------------\n");
+            } else if (v.tipoVenda === "BLACK") {
+                linhasCorpo.push("QUITACAO CARTAO BLACK VIP\n");
+                linhasCorpo.push(`Cliente: ${v.clienteBlack.toUpperCase()}\n`);
+                linhasCorpo.push("Status: FATURA QUITADA\n");
+                linhasCorpo.push("--------------------------------\n");
+            }
+            // Modo MANUAL: não adiciona itens, mostra apenas o valor pago
+
+            const textoCupom = [
+                ESC + "@",
+                ESC + "a\x01",
+                GS + "!\x11",
+                "BARBEARIA JUNIM\n",
+                GS + "!\x00",
+                "COMPROVANTE DE PAGAMENTO PIX\n",
+                "--------------------------------\n",
+                ESC + "a\x00",
+                `Data/Hora: ${agora}\n`,
+                `PIX ID: #${v.paymentId}\n`,
+                "--------------------------------\n",
+                ...linhasCorpo,
+                ESC + "E\x01",
+                `VALOR PAGO: R$ ${v.valor.toFixed(2).replace(".", ",")}\n`,
+                ESC + "E\x00",
+                "--------------------------------\n",
+                ESC + "a\x01",
+                "Pagamento confirmado!\n",
+                "Obrigado pela preferencia!\n\n\n\n"
+            ].join("");
+
+            if (bluetoothCharacteristic) {
+                try {
+                    const bytes = new TextEncoder().encode(textoCupom);
+                    for (let i = 0; i < bytes.length; i += 100) {
+                        await bluetoothCharacteristic.writeValue(bytes.slice(i, i + 100));
+                    }
+                    showToast("Via impressa com sucesso!");
+                } catch (err) {
+                    showToast("Erro ao imprimir na MTP-II.", true);
+                }
+            } else {
+                const area = document.getElementById("printFallbackArea");
+                area.innerText = textoCupom.replace(/[\x1B\x1D][@aE!][\x00\x01\x11]?/g, "");
+                area.classList.remove("hidden");
+                window.print();
+                area.classList.add("hidden");
+            }
+
+            finalizarSemImprimir();
+        }
+    </script>
+</body>
+</html>
