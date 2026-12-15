@@ -61,23 +61,6 @@
 
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.25); border-radius: 99px; }
-
-        @media print {
-            body * { visibility: hidden; }
-            #printFallbackArea, #printFallbackArea * { visibility: visible; }
-            #printFallbackArea {
-                position: fixed;
-                left: 0;
-                top: 0;
-                width: 58mm;
-                color: #000 !important;
-                background: #fff !important;
-                font-family: monospace;
-                font-size: 12px;
-                padding: 2mm;
-            }
-            @page { size: 58mm auto; margin: 0; }
-        }
     </style>
 </head>
 <body class="flex flex-col justify-between p-3 md:p-4 select-none relative">
@@ -85,9 +68,6 @@
     <!-- LUZES AMBIENTE DE FUNDO -->
     <div class="pointer-events-none fixed -top-24 -left-24 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl"></div>
     <div class="pointer-events-none fixed -bottom-24 -right-24 w-96 h-96 rounded-full bg-amber-500/10 blur-3xl"></div>
-
-    <!-- ÁREA OCULTA PARA IMPRESSÃO FALLBACK WINDOWS -->
-    <div id="printFallbackArea" class="hidden"></div>
 
     <!-- TOAST NOTIFICAÇÃO -->
     <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[120] hidden px-6 py-3.5 rounded-2xl font-bold text-sm shadow-2xl border backdrop-blur-xl"></div>
@@ -154,10 +134,10 @@
                 <span>Cartão Black</span>
             </button>
 
-            <!-- BOTÃO IMPRESSORA BLUETOOTH MTP-II -->
-            <button id="btnPrinter" onclick="conectarImpressora()" class="px-3.5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 font-bold text-xs flex items-center gap-2 active:scale-95 transition-all">
-                <i class="ph ph-printer text-lg text-cyan-400"></i>
-                <span id="printerStatusText">Impressora</span>
+            <!-- BOTÃO TESTAR IMPRESSORA RAWBT -->
+            <button onclick="testarImpressoraRawBT()" class="px-3.5 py-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-bold text-xs flex items-center gap-2 active:scale-95 transition-all" title="Testar impressão RawBT">
+                <i class="ph ph-printer text-lg text-emerald-400"></i>
+                <span>RawBT Pronta</span>
             </button>
 
             <!-- BOTÃO TELA CHEIA -->
@@ -385,12 +365,12 @@
 
     <script>
         // =========================================================================
-        // COLE AQUI A URL /exec DO SEU GOOGLE APPS SCRIPT
+        // URL /exec DO SEU GOOGLE APPS SCRIPT
         // =========================================================================
         const API_TOTEM_URL = "https://script.google.com/macros/s/AKfycbwqYjNbtv54d5PtXQYaFORPbrF3TMrVSk3rluji7KuAjiyU3Vl06il-LJitNCie1HVmqg/exec";
 
         // =========================================================================
-        // CATÁLOGO ESTILO MCDONALD'S (EDITE NOMES E PREÇOS COMO QUISER)
+        // CATÁLOGO ESTILO MCDONALD'S
         // =========================================================================
         const CATALOGO = [
             { id: 1, nome: "Degradê", preco: 35.00, cat: "corte", icone: "ph-scissors" },
@@ -410,7 +390,6 @@
         let clienteBlackAtual = null;
         let pollingInterval = null;
         let vendaAtualParaImpressao = null;
-        let bluetoothCharacteristic = null;
 
         // =========================================================================
         // INICIALIZAÇÃO & TELA CHEIA
@@ -825,91 +804,70 @@
         }
 
         // =========================================================================
-        // IMPRESSÃO TÉRMICA 58MM (MTP-II BLUETOOTH + FALLBACK WINDOWS)
+        // IMPRESSÃO TÉRMICA VIA RAWBT (MESMA LÓGICA DO URBAN AÇAÍ)
         // =========================================================================
-        async function conectarImpressora() {
-            try {
-                const device = await navigator.bluetooth.requestDevice({
-                    filters: [{ namePrefix: "MTP" }],
-                    optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb"]
-                });
-                const server = await device.gatt.connect();
-                const service = await server.getPrimaryService("000018f0-0000-1000-8000-00805f9b34fb");
-                const chars = await service.getCharacteristics();
-                bluetoothCharacteristic = chars.find(c => c.properties.write || c.properties.writeWithoutResponse);
-
-                document.getElementById("printerStatusText").innerText = "MTP-II OK";
-                document.getElementById("btnPrinter").classList.add("border-emerald-400/50", "text-emerald-300");
-                showToast("Impressora MTP-II conectada!");
-            } catch (e) {
-                showToast("Não foi possível conectar via Bluetooth.", true);
-            }
+        function removerAcentos(str) {
+            return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         }
 
-        async function imprimirViaConfirmada() {
+        function enviarParaRawBT(textoFormatado) {
+            const rawbtIntentUrl = "intent:" + encodeURIComponent(textoFormatado) + "#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;";
+            window.location.href = rawbtIntentUrl;
+            showToast("Enviando comando RawBT... 🖨️");
+        }
+
+        function testarImpressoraRawBT() {
+            const d = new Date();
+            const dataStr = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+
+            let txt = "";
+            txt += "[C]======== BARBEARIA JUNIM ========\n";
+            txt += "TESTE DE IMPRESSORA RAWBT\n";
+            txt += `DATA: ${dataStr}\n`;
+            txt += "--------------------------------\n";
+            txt += "CONEXAO OK!\n";
+            txt += "TOTEM PRONTO PARA IMPRIMIR\n";
+            txt += "[C]================================\n\n\n";
+
+            enviarParaRawBT(txt);
+        }
+
+        function imprimirViaConfirmada() {
             if (!vendaAtualParaImpressao) return;
 
             const v = vendaAtualParaImpressao;
-            const agora = new Date().toLocaleString("pt-BR");
-            const ESC = "\x1B", GS = "\x1D";
+            const d = new Date();
+            const dataStr = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+            const valorFormatado = v.valor.toFixed(2).replace(".", ",");
 
-            let linhasCorpo = [];
+            let txt = "";
+            txt += "[C]======== BARBEARIA JUNIM ========\n";
+            txt += "COMPROVANTE DE PAGAMENTO PIX\n";
+            txt += `DATA: ${dataStr}\n`;
+            txt += `PIX ID: #${v.paymentId || "OK"}\n`;
+            txt += "--------------------------------\n";
 
             if (v.tipoVenda === "SERVICOS") {
-                linhasCorpo.push("SERVICOS / PRODUTOS:\n");
-                v.itens.forEach(item => {
+                txt += "ITENS DO ATENDIMENTO:\n";
+                v.itens.forEach((item) => {
                     const sub = (item.preco * item.qtd).toFixed(2).replace(".", ",");
-                    linhasCorpo.push(`${item.qtd}x ${item.nome} - R$ ${sub}\n`);
+                    txt += `${item.qtd}x ${removerAcentos(item.nome).toUpperCase()} - R$ ${sub}\n`;
                 });
-                linhasCorpo.push("--------------------------------\n");
+                txt += "--------------------------------\n";
             } else if (v.tipoVenda === "BLACK") {
-                linhasCorpo.push("QUITACAO CARTAO BLACK VIP\n");
-                linhasCorpo.push(`Cliente: ${v.clienteBlack.toUpperCase()}\n`);
-                linhasCorpo.push("Status: FATURA QUITADA\n");
-                linhasCorpo.push("--------------------------------\n");
+                txt += "QUITACAO CARTAO BLACK VIP\n";
+                txt += `CLIENTE: ${removerAcentos(v.clienteBlack).toUpperCase()}\n`;
+                txt += "STATUS: FATURA QUITADA\n";
+                txt += "--------------------------------\n";
             }
-            // Modo MANUAL: não adiciona itens, mostra apenas o valor pago
+            // Modo MANUAL: não adiciona itens, sai apenas o valor pago
 
-            const textoCupom = [
-                ESC + "@",
-                ESC + "a\x01",
-                GS + "!\x11",
-                "BARBEARIA JUNIM\n",
-                GS + "!\x00",
-                "COMPROVANTE DE PAGAMENTO PIX\n",
-                "--------------------------------\n",
-                ESC + "a\x00",
-                `Data/Hora: ${agora}\n`,
-                `PIX ID: #${v.paymentId}\n`,
-                "--------------------------------\n",
-                ...linhasCorpo,
-                ESC + "E\x01",
-                `VALOR PAGO: R$ ${v.valor.toFixed(2).replace(".", ",")}\n`,
-                ESC + "E\x00",
-                "--------------------------------\n",
-                ESC + "a\x01",
-                "Pagamento confirmado!\n",
-                "Obrigado pela preferencia!\n\n\n\n"
-            ].join("");
+            txt += `VALOR PAGO: R$ ${valorFormatado}\n`;
+            txt += "PAGAMENTO: PIX CONFIRMADO\n\n";
+            txt += "Obrigado pela preferencia!\n";
+            txt += "[C]================================\n\n\n";
 
-            if (bluetoothCharacteristic) {
-                try {
-                    const bytes = new TextEncoder().encode(textoCupom);
-                    for (let i = 0; i < bytes.length; i += 100) {
-                        await bluetoothCharacteristic.writeValue(bytes.slice(i, i + 100));
-                    }
-                    showToast("Via impressa com sucesso!");
-                } catch (err) {
-                    showToast("Erro ao imprimir na MTP-II.", true);
-                }
-            } else {
-                const area = document.getElementById("printFallbackArea");
-                area.innerText = textoCupom.replace(/[\x1B\x1D][@aE!][\x00\x01\x11]?/g, "");
-                area.classList.remove("hidden");
-                window.print();
-                area.classList.add("hidden");
-            }
-
+            enviarParaRawBT(txt);
             finalizarSemImprimir();
         }
     </script>
