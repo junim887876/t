@@ -29,23 +29,17 @@
             touch-action: manipulation;
         }
 
+        /* Painel otimizado para alto FPS em tablets de entrada (sem blur pesado em cascata) */
         .obsidian-panel {
-            background: rgba(14, 17, 26, 0.78);
-            backdrop-filter: blur(24px) saturate(160%);
-            -webkit-backdrop-filter: blur(24px) saturate(160%);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.75);
+            background: rgba(13, 16, 25, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.8);
         }
 
         .card-tile {
-            background: linear-gradient(145deg, rgba(24, 29, 43, 0.92) 0%, rgba(11, 14, 22, 0.96) 100%);
+            background: linear-gradient(145deg, rgba(24, 29, 43, 0.95) 0%, rgba(11, 14, 22, 0.98) 100%);
             border: 1.5px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .card-tile:hover {
-            border-color: rgba(0, 242, 254, 0.55);
-            box-shadow: 0 12px 28px -5px rgba(0, 242, 254, 0.18);
+            transition: transform 0.12s ease, border-color 0.12s ease;
         }
 
         .card-tile:active {
@@ -56,7 +50,7 @@
         .black-vip-btn {
             background: linear-gradient(135deg, #1e2230 0%, #090b10 60%, #1c1917 100%);
             border: 1px solid rgba(212, 175, 55, 0.55);
-            box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+            box-shadow: 0 0 16px rgba(212, 175, 55, 0.15);
         }
 
         ::-webkit-scrollbar { width: 5px; }
@@ -65,20 +59,27 @@
 </head>
 <body class="flex flex-col justify-between p-2.5 md:p-3.5 select-none relative">
 
-    <!-- LUZES AMBIENTE DE FUNDO -->
-    <div class="pointer-events-none fixed -top-24 -left-24 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl"></div>
-    <div class="pointer-events-none fixed -bottom-24 -right-24 w-96 h-96 rounded-full bg-amber-500/10 blur-3xl"></div>
-
     <!-- TOAST NOTIFICAÇÃO -->
-    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[120] hidden px-6 py-3.5 rounded-2xl font-bold text-sm shadow-2xl border backdrop-blur-xl"></div>
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[120] hidden px-6 py-3.5 rounded-2xl font-bold text-sm shadow-2xl border bg-slate-900"></div>
 
     <!-- ===================================================================== -->
-    <!-- TELA DE DESCANSO / BOAS-VINDAS COM A SUA LOGO.JPG EM DESTAQUE         -->
+    <!-- TELA DE PROPAGANDAS EM VÍDEO (MODO DESCANSO / SCREENSAVER)            -->
     <!-- ===================================================================== -->
-    <div id="welcomeOverlay" onclick="iniciarAtendimentoTotem()" class="fixed inset-0 z-[90] bg-[#050608]/95 backdrop-blur-2xl flex flex-col items-center justify-center p-8 cursor-pointer transition-opacity duration-500">
-        <div class="relative mb-6">
-            <div class="absolute -inset-3 rounded-full bg-gradient-to-tr from-cyan-400 via-blue-500 to-amber-400 opacity-40 blur-xl animate-pulse"></div>
-            <div class="relative w-48 h-48 md:w-56 md:h-56 rounded-full p-1.5 bg-gradient-to-tr from-cyan-400 via-white/20 to-amber-400 shadow-2xl">
+    <div id="welcomeOverlay" onclick="iniciarAtendimentoTotem()" class="fixed inset-0 z-[90] bg-black flex flex-col items-center justify-center cursor-pointer transition-opacity duration-300 overflow-hidden">
+        
+        <!-- PLAYER DE VÍDEO EM TELA CHEIA -->
+        <video 
+            id="videoPropaganda" 
+            class="absolute inset-0 w-full h-full object-cover" 
+            autoplay 
+            muted 
+            playsinline 
+            preload="metadata"
+        ></video>
+
+        <!-- FALLBACK VISUAL CASO OS VÍDEOS AINDA NÃO TENHAM SIDO COLOCADOS NA PASTA -->
+        <div id="fallbackLogoView" class="hidden relative z-10 flex flex-col items-center justify-center p-8 text-center">
+            <div class="relative w-44 h-44 md:w-52 md:h-52 rounded-full p-1.5 bg-gradient-to-tr from-cyan-400 via-white/20 to-amber-400 shadow-2xl mb-5">
                 <img 
                     src="./logo.jpg" 
                     alt="Logo Barbearia Junim" 
@@ -86,16 +87,27 @@
                     onerror="this.onerror=null; this.src='./icon.png';"
                 />
             </div>
+            <h1 class="font-['Space_Grotesk'] text-3xl md:text-4xl font-black tracking-wider uppercase text-white">
+                Barbearia <span class="text-cyan-400">Junim</span>
+            </h1>
+            <p class="text-sm text-slate-400 mt-1 tracking-widest uppercase font-semibold">Autoatendimento & Pagamento Rápido</p>
         </div>
 
-        <h1 class="font-['Space_Grotesk'] text-3xl md:text-4xl font-black tracking-wider uppercase text-white text-center">
-            Barbearia <span class="text-cyan-400">Junim</span>
-        </h1>
-        <p class="text-sm text-slate-400 mt-1 tracking-widest uppercase font-semibold">Autoatendimento & Pagamento Rápido</p>
-
-        <div class="mt-8 px-8 py-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-cyan-500 to-blue-600 text-black font-black text-base tracking-wide shadow-2xl shadow-cyan-500/30 flex items-center gap-3 animate-bounce">
-            <i class="ph ph-hand-tap text-2xl"></i>
-            <span>TOQUE NA TELA PARA INICIAR</span>
+        <!-- FAIXA INFERIOR FLUTUANTE PARA O CLIENTE TOCAR E PAGAR -->
+        <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-xl">
+            <div class="px-6 py-4 rounded-2xl bg-black/80 border border-cyan-400/50 shadow-2xl flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <img src="./logo.jpg" alt="Logo" class="w-11 h-11 rounded-xl object-cover border border-white/20" onerror="this.style.display='none'">
+                    <div class="text-left">
+                        <p class="font-['Space_Grotesk'] font-black text-base text-white uppercase leading-tight">Barbearia Junim</p>
+                        <p class="text-xs text-cyan-300 font-semibold">Finalizou seu corte? Pague rápido aqui</p>
+                    </div>
+                </div>
+                <div class="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-600 text-black font-black text-sm tracking-wide flex items-center gap-2 shrink-0 animate-pulse">
+                    <i class="ph ph-hand-tap text-xl"></i>
+                    <span>TOQUE PARA PAGAR</span>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -103,8 +115,8 @@
     <!-- HEADER SUPERIOR COM LOGO.JPG + BOTÕES ESPECIAIS                       -->
     <!-- ===================================================================== -->
     <header class="flex items-center justify-between px-4 py-2 obsidian-panel rounded-2xl shrink-0 mb-2.5 z-10">
-        <div class="flex items-center gap-3 cursor-pointer" onclick="mostrarTelaDescanso()">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-400 to-amber-400 p-[2px] shadow-lg shadow-cyan-500/15 shrink-0">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="mostrarTelaDescanso()" title="Voltar para propagandas">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-400 to-amber-400 p-[2px] shrink-0">
                 <img 
                     src="./logo.jpg" 
                     alt="Logo Barbearia Junim" 
@@ -122,20 +134,26 @@
         </div>
 
         <div class="flex items-center gap-2">
+            <!-- BOTÃO VOLTAR PROPAGANDAS -->
+            <button onclick="mostrarTelaDescanso()" class="px-3.5 py-3 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/35 text-cyan-300 font-bold text-xs flex items-center gap-1.5 active:scale-95" title="Exibir Vídeos de Propaganda">
+                <i class="ph ph-play-circle text-lg"></i>
+                <span>Anúncios</span>
+            </button>
+
             <!-- BOTÃO VALOR MANUAL -->
-            <button onclick="abrirModalManual()" class="px-4 py-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-300 font-extrabold text-sm flex items-center gap-2 active:scale-95 transition-all shadow-lg">
+            <button onclick="abrirModalManual()" class="px-4 py-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-300 font-extrabold text-sm flex items-center gap-2 active:scale-95">
                 <i class="ph ph-calculator text-lg"></i>
                 <span>Valor Manual</span>
             </button>
 
             <!-- BOTÃO CARTÃO BLACK VIP -->
-            <button onclick="abrirModalBlack()" class="black-vip-btn px-4 py-3 rounded-xl text-amber-300 font-extrabold text-sm flex items-center gap-2 active:scale-95 transition-all">
+            <button onclick="abrirModalBlack()" class="black-vip-btn px-4 py-3 rounded-xl text-amber-300 font-extrabold text-sm flex items-center gap-2 active:scale-95">
                 <i class="ph ph-crown text-lg text-amber-400"></i>
                 <span>Cartão Black</span>
             </button>
 
             <!-- BOTÃO TESTAR IMPRESSORA RAWBT -->
-            <button onclick="testarImpressoraRawBT()" class="px-3.5 py-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-bold text-xs flex items-center gap-2 active:scale-95 transition-all" title="Testar impressão RawBT">
+            <button onclick="testarImpressoraRawBT()" class="px-3.5 py-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-bold text-xs flex items-center gap-1.5 active:scale-95" title="Testar impressão RawBT">
                 <i class="ph ph-printer text-lg text-emerald-400"></i>
                 <span>RawBT</span>
             </button>
@@ -191,7 +209,7 @@
                     <span id="totalCarrinhoDisplay" class="text-2xl md:text-3xl font-black font-mono text-emerald-400">R$ 0,00</span>
                 </div>
 
-                <button id="btnFinalizarPix" onclick="iniciarPagamentoServicos()" disabled class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 via-cyan-500 to-blue-600 disabled:opacity-35 disabled:pointer-events-none text-black font-black text-base md:text-lg tracking-wide shadow-xl shadow-cyan-500/25 flex items-center justify-center gap-2.5 active:scale-95 transition-all">
+                <button id="btnFinalizarPix" onclick="iniciarPagamentoServicos()" disabled class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 via-cyan-500 to-blue-600 disabled:opacity-35 disabled:pointer-events-none text-black font-black text-base md:text-lg tracking-wide shadow-xl shadow-cyan-500/25 flex items-center justify-center gap-2.5 active:scale-95">
                     <i class="ph ph-qr-code text-2xl"></i>
                     <span>FINALIZAR NO PIX</span>
                 </button>
@@ -202,7 +220,7 @@
     <!-- ===================================================================== -->
     <!-- MODAL 1: VALOR MANUAL (IMPRIME APENAS O VALOR)                        -->
     <!-- ===================================================================== -->
-    <div id="modalManual" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-4">
+    <div id="modalManual" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
         <div class="obsidian-panel w-full max-w-md rounded-3xl p-6 border border-amber-400/40 space-y-4">
             <div class="flex justify-between items-center">
                 <h3 class="font-extrabold text-lg text-amber-300 flex items-center gap-2">
@@ -242,7 +260,7 @@
     <!-- ===================================================================== -->
     <!-- MODAL 2: CARTÃO BLACK VIP (LISTA CLICÁVEL + BUSCA POR NOME OU ID)     -->
     <!-- ===================================================================== -->
-    <div id="modalBlack" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-4">
+    <div id="modalBlack" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
         <div class="obsidian-panel w-full max-w-2xl rounded-3xl p-6 border border-amber-400/40 space-y-4">
             <div class="flex justify-between items-center border-b border-white/10 pb-3">
                 <div class="flex items-center gap-2.5">
@@ -304,7 +322,7 @@
     <!-- ===================================================================== -->
     <!-- MODAL 3: QR CODE PIX GRANDE + PERGUNTA SE DESEJA IMPRIMIR OU NÃO      -->
     <!-- ===================================================================== -->
-    <div id="modalPix" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-2xl flex items-center justify-center p-4">
+    <div id="modalPix" class="hidden fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4">
         <div class="obsidian-panel w-full max-w-3xl rounded-3xl p-6 md:p-8 border border-cyan-400/40 relative">
             <button onclick="cancelarModalPix()" class="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-slate-300">
                 <i class="ph ph-x text-2xl"></i>
@@ -370,6 +388,16 @@
         const API_TOTEM_URL = "https://script.google.com/macros/s/AKfycbwqYjNbtv54d5PtXQYaFORPbrF3TMrVSk3rluji7KuAjiyU3Vl06il-LJitNCie1HVmqg/exec";
 
         // =========================================================================
+        // LISTA DE VÍDEOS DE PROPAGANDA EM LOOP (COLOQUE OS .MP4 NA MESMA PASTA)
+        // =========================================================================
+        const VIDEOS_PROPAGANDA = [
+            "./propaganda1.mp4",
+            "./propaganda2.mp4",
+            "./propaganda3.mp4"
+        ];
+        const TEMPO_INATIVIDADE_MS = 5 * 60 * 1000; // 5 minutos sem toque volta pros anúncios
+
+        // =========================================================================
         // CATÁLOGO DE 9 ITENS (CABE TUDO NA GRADE 3x3 SEM SCROLL)
         // =========================================================================
         const CATALOGO = [
@@ -391,28 +419,117 @@
         let pollingInterval = null;
         let vendaAtualParaImpressao = null;
 
+        let indiceVideoAtual = 0;
+        let errosConsecutivosVideo = 0;
+        let timerInatividade = null;
+
         // =========================================================================
-        // INICIALIZAÇÃO & TELA CHEIA
+        // INICIALIZAÇÃO, VÍDEOS DE PROPAGANDA & TIMER DE 5 MINUTOS
         // =========================================================================
         window.addEventListener("DOMContentLoaded", () => {
             renderizarCatalogo();
             atualizarCarrinhoUI();
             manterTelaAcesa();
+            iniciarPlayerPropagandas();
+            configurarDetectorInatividade();
         });
+
+        function iniciarPlayerPropagandas() {
+            const videoEl = document.getElementById("videoPropaganda");
+            const fallbackEl = document.getElementById("fallbackLogoView");
+
+            if (!VIDEOS_PROPAGANDA || VIDEOS_PROPAGANDA.length === 0) {
+                videoEl.classList.add("hidden");
+                fallbackEl.classList.remove("hidden");
+                return;
+            }
+
+            function carregarProximoVideo() {
+                if (errosConsecutivosVideo >= VIDEOS_PROPAGANDA.length) {
+                    // Nenhum arquivo mp4 encontrado na pasta: mostra a logo.jpg limpa sem travar
+                    videoEl.classList.add("hidden");
+                    fallbackEl.classList.remove("hidden");
+                    return;
+                }
+
+                videoEl.classList.remove("hidden");
+                fallbackEl.classList.add("hidden");
+                videoEl.src = VIDEOS_PROPAGANDA[indiceVideoAtual];
+                videoEl.load();
+                videoEl.play().catch(() => {});
+            }
+
+            videoEl.addEventListener("ended", () => {
+                errosConsecutivosVideo = 0;
+                indiceVideoAtual = (indiceVideoAtual + 1) % VIDEOS_PROPAGANDA.length;
+                carregarProximoVideo();
+            });
+
+            videoEl.addEventListener("error", () => {
+                errosConsecutivosVideo += 1;
+                indiceVideoAtual = (indiceVideoAtual + 1) % VIDEOS_PROPAGANDA.length;
+                carregarProximoVideo();
+            });
+
+            carregarProximoVideo();
+        }
+
+        function configurarDetectorInatividade() {
+            const eventos = ["touchstart", "mousedown", "click", "keydown"];
+            eventos.forEach(evt => {
+                document.addEventListener(evt, resetarTimerInatividade, { passive: true });
+            });
+            resetarTimerInatividade();
+        }
+
+        function resetarTimerInatividade() {
+            if (timerInatividade) clearTimeout(timerInatividade);
+            timerInatividade = setTimeout(() => {
+                // Só retorna pros anúncios se a tela de descanso não estiver já aberta
+                const welcome = document.getElementById("welcomeOverlay");
+                if (welcome.classList.contains("hidden")) {
+                    retornarAosAnunciosPorInatividade();
+                }
+            }, TEMPO_INATIVIDADE_MS);
+        }
+
+        function retornarAosAnunciosPorInatividade() {
+            limparCarrinho();
+            fecharModais();
+            cancelarModalPix();
+            filtrarCategoria("todos");
+            mostrarTelaDescanso();
+        }
 
         function iniciarAtendimentoTotem() {
             const welcome = document.getElementById("welcomeOverlay");
+            const videoEl = document.getElementById("videoPropaganda");
+
+            // Pausa o vídeo imediatamente para economizar bateria e deixar o tablet 100% fluido
+            if (videoEl && !videoEl.paused) {
+                videoEl.pause();
+            }
+
             welcome.style.opacity = "0";
-            setTimeout(() => welcome.classList.add("hidden"), 400);
+            setTimeout(() => welcome.classList.add("hidden"), 250);
+
             if (!document.fullscreenElement) {
                 document.documentElement.requestFullscreen().catch(() => {});
             }
+            resetarTimerInatividade();
         }
 
         function mostrarTelaDescanso() {
             const welcome = document.getElementById("welcomeOverlay");
+            const videoEl = document.getElementById("videoPropaganda");
+
             welcome.classList.remove("hidden");
-            setTimeout(() => welcome.style.opacity = "1", 20);
+            setTimeout(() => {
+                welcome.style.opacity = "1";
+                if (videoEl && !videoEl.classList.contains("hidden")) {
+                    videoEl.play().catch(() => {});
+                }
+            }, 20);
         }
 
         async function manterTelaAcesa() {
@@ -420,6 +537,11 @@
                 if ("wakeLock" in navigator) await navigator.wakeLock.request("screen");
             } catch (e) {}
         }
+
+        // Reativa o WakeLock automaticamente se o tablet voltar de segundo plano
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") manterTelaAcesa();
+        });
 
         function ativarTelaCheia() {
             if (!document.fullscreenElement) {
@@ -432,8 +554,8 @@
         function showToast(msg, erro = false) {
             const t = document.getElementById("toast");
             t.innerText = msg;
-            t.className = `fixed top-5 left-1/2 -translate-x-1/2 z-[120] px-6 py-3.5 rounded-2xl font-bold text-sm shadow-2xl border backdrop-blur-xl ${
-                erro ? "bg-rose-500/25 border-rose-400 text-rose-200" : "bg-cyan-500/20 border-cyan-400 text-cyan-200"
+            t.className = `fixed top-5 left-1/2 -translate-x-1/2 z-[120] px-6 py-3.5 rounded-2xl font-bold text-sm shadow-2xl border ${
+                erro ? "bg-rose-950 border-rose-400 text-rose-200" : "bg-slate-900 border-cyan-400 text-cyan-200"
             }`;
             t.classList.remove("hidden");
             setTimeout(() => t.classList.add("hidden"), 3000);
@@ -602,7 +724,7 @@
                 const data = await res.json();
                 if (data.clientes && data.clientes.length > 0) {
                     chipsEl.innerHTML = data.clientes.map(c => `
-                        <button onclick="selecionarChipBlack('${c.nome}')" class="px-3.5 py-2 rounded-xl text-sm font-bold border transition-all active:scale-95 ${
+                        <button onclick="selecionarChipBlack('${c.nome}')" class="px-3.5 py-2 rounded-xl text-sm font-bold border active:scale-95 ${
                             c.pago
                             ? "bg-emerald-500/10 border-emerald-400/30 text-emerald-300"
                             : "bg-white/10 hover:bg-amber-400 hover:text-black border-white/15 text-white"
@@ -860,7 +982,6 @@
                 txt += "STATUS: FATURA QUITADA\n";
                 txt += "--------------------------------\n";
             }
-            // Modo MANUAL: não adiciona itens, sai apenas o valor pago
 
             txt += `VALOR PAGO: R$ ${valorFormatado}\n`;
             txt += "PAGAMENTO: PIX CONFIRMADO\n\n";
