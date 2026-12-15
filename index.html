@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>m</title>
+    <title>Barbearia Junim • Totem Autoatendimento</title>
 
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#050608">
@@ -63,7 +63,7 @@
         ::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.3); border-radius: 99px; }
     </style>
 </head>
-<body class="flex flex-col justify-between p-3 md:p-4 select-none relative">
+<body class="flex flex-col justify-between p-2.5 md:p-3.5 select-none relative">
 
     <!-- LUZES AMBIENTE DE FUNDO -->
     <div class="pointer-events-none fixed -top-24 -left-24 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl"></div>
@@ -102,9 +102,9 @@
     <!-- ===================================================================== -->
     <!-- HEADER SUPERIOR COM LOGO.JPG + BOTÕES ESPECIAIS                       -->
     <!-- ===================================================================== -->
-    <header class="flex items-center justify-between px-4 py-2.5 obsidian-panel rounded-2xl shrink-0 mb-3 z-10">
-        <div class="flex items-center gap-3.5 cursor-pointer" onclick="mostrarTelaDescanso()">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-400 to-amber-400 p-[2px] shadow-lg shadow-cyan-500/15 shrink-0">
+    <header class="flex items-center justify-between px-4 py-2 obsidian-panel rounded-2xl shrink-0 mb-2.5 z-10">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="mostrarTelaDescanso()">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-400 to-amber-400 p-[2px] shadow-lg shadow-cyan-500/15 shrink-0">
                 <img 
                     src="./logo.jpg" 
                     alt="Logo Barbearia Junim" 
@@ -114,35 +114,35 @@
             </div>
             <div>
                 <div class="flex items-center gap-2">
-                    <h1 class="font-['Space_Grotesk'] font-black text-lg tracking-wider uppercase text-white">Barbearia Junim</h1>
+                    <h1 class="font-['Space_Grotesk'] font-black text-base md:text-lg tracking-wider uppercase text-white">Barbearia Junim</h1>
                     <span class="text-[10px] font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 px-2.5 py-0.5 rounded-full font-bold">AUTOATENDIMENTO</span>
                 </div>
                 <p class="text-xs text-slate-400">Toque nos serviços realizados, digite um valor avulso ou quite seu Cartão Black</p>
             </div>
         </div>
 
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2">
             <!-- BOTÃO VALOR MANUAL -->
-            <button onclick="abrirModalManual()" class="px-4 py-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-300 font-extrabold text-sm flex items-center gap-2 active:scale-95 transition-all shadow-lg">
-                <i class="ph ph-calculator text-xl"></i>
+            <button onclick="abrirModalManual()" class="px-4 py-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-300 font-extrabold text-sm flex items-center gap-2 active:scale-95 transition-all shadow-lg">
+                <i class="ph ph-calculator text-lg"></i>
                 <span>Valor Manual</span>
             </button>
 
             <!-- BOTÃO CARTÃO BLACK VIP -->
-            <button onclick="abrirModalBlack()" class="black-vip-btn px-4 py-3.5 rounded-xl text-amber-300 font-extrabold text-sm flex items-center gap-2 active:scale-95 transition-all">
-                <i class="ph ph-crown text-xl text-amber-400"></i>
+            <button onclick="abrirModalBlack()" class="black-vip-btn px-4 py-3 rounded-xl text-amber-300 font-extrabold text-sm flex items-center gap-2 active:scale-95 transition-all">
+                <i class="ph ph-crown text-lg text-amber-400"></i>
                 <span>Cartão Black</span>
             </button>
 
             <!-- BOTÃO TESTAR IMPRESSORA RAWBT -->
-            <button onclick="testarImpressoraRawBT()" class="px-3.5 py-3.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-bold text-xs flex items-center gap-2 active:scale-95 transition-all" title="Testar impressão RawBT">
-                <i class="ph ph-printer text-xl text-emerald-400"></i>
+            <button onclick="testarImpressoraRawBT()" class="px-3.5 py-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-bold text-xs flex items-center gap-2 active:scale-95 transition-all" title="Testar impressão RawBT">
+                <i class="ph ph-printer text-lg text-emerald-400"></i>
                 <span>RawBT</span>
             </button>
 
             <!-- BOTÃO TELA CHEIA -->
-            <button onclick="ativarTelaCheia()" class="p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 active:scale-95" title="Tela Cheia">
-                <i class="ph ph-corners-out text-xl"></i>
+            <button onclick="ativarTelaCheia()" class="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 active:scale-95" title="Tela Cheia">
+                <i class="ph ph-corners-out text-lg"></i>
             </button>
         </div>
     </header>
@@ -150,48 +150,48 @@
     <!-- ===================================================================== -->
     <!-- ÁREA PRINCIPAL HORIZONTAL (ESQUERDA: SERVIÇOS | DIREITA: CARRINHO)    -->
     <!-- ===================================================================== -->
-    <main class="flex-1 grid grid-cols-12 gap-3.5 min-h-0 z-10">
+    <main class="flex-1 grid grid-cols-12 gap-3 min-h-0 z-10">
 
-        <!-- COLUNA ESQUERDA (8 COLUNAS): BOTÕES GRANDES DE FÁCIL LEITURA -->
-        <section class="col-span-8 obsidian-panel rounded-3xl p-4 flex flex-col min-h-0">
-            <!-- ABAS DE CATEGORIA MAIORES -->
-            <div class="flex items-center gap-2.5 mb-3.5 shrink-0">
-                <button onclick="filtrarCategoria('todos')" id="cat-todos" class="cat-btn px-5 py-3 rounded-xl text-sm font-black bg-cyan-400 text-black shadow-lg shadow-cyan-500/20">Todos</button>
-                <button onclick="filtrarCategoria('corte')" id="cat-corte" class="cat-btn px-5 py-3 rounded-xl text-sm font-bold bg-white/5 text-slate-300 border border-white/10">Cortes & Barba</button>
-                <button onclick="filtrarCategoria('bebida')" id="cat-bebida" class="cat-btn px-5 py-3 rounded-xl text-sm font-bold bg-white/5 text-slate-300 border border-white/10">Bebidas</button>
-                <button onclick="filtrarCategoria('produto')" id="cat-produto" class="cat-btn px-5 py-3 rounded-xl text-sm font-bold bg-white/5 text-slate-300 border border-white/10">Produtos</button>
+        <!-- COLUNA ESQUERDA (8 COLUNAS): TODOS OS 9 ITENS SEM ROLAR A TELA -->
+        <section class="col-span-8 obsidian-panel rounded-3xl p-3.5 flex flex-col min-h-0">
+            <!-- ABAS DE CATEGORIA -->
+            <div class="flex items-center gap-2 mb-2.5 shrink-0">
+                <button onclick="filtrarCategoria('todos')" id="cat-todos" class="cat-btn px-4 py-2 rounded-xl text-xs font-black bg-cyan-400 text-black shadow-lg shadow-cyan-500/20">Todos</button>
+                <button onclick="filtrarCategoria('corte')" id="cat-corte" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10">Cortes & Barba</button>
+                <button onclick="filtrarCategoria('bebida')" id="cat-bebida" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10">Bebidas</button>
+                <button onclick="filtrarCategoria('produto')" id="cat-produto" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10">Produtos</button>
             </div>
 
-            <!-- GRADE DE 2 COLUNAS COM BOTÕES GRANDES -->
-            <div id="gridServicos" class="grid grid-cols-2 gap-3.5 overflow-y-auto pr-1 flex-1 content-start"></div>
+            <!-- GRADE 3x3 AJUSTADA À ALTURA DA TELA (SEM SCROLL) -->
+            <div id="gridServicos" class="grid grid-cols-3 grid-rows-3 gap-2.5 flex-1 min-h-0"></div>
         </section>
 
         <!-- COLUNA DIREITA (4 COLUNAS): RESUMO DO PEDIDO & PAGAMENTO PIX -->
-        <aside class="col-span-4 obsidian-panel rounded-3xl p-4 flex flex-col justify-between min-h-0 border-l-2 border-l-cyan-400/60">
-            <div class="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
-                <h2 class="font-extrabold text-base uppercase tracking-wider text-white flex items-center gap-2">
+        <aside class="col-span-4 obsidian-panel rounded-3xl p-3.5 flex flex-col justify-between min-h-0 border-l-2 border-l-cyan-400/60">
+            <div class="flex items-center justify-between pb-2.5 border-b border-white/10 shrink-0">
+                <h2 class="font-extrabold text-sm uppercase tracking-wider text-white flex items-center gap-2">
                     <i class="ph ph-shopping-bag-open text-cyan-400 text-xl"></i>
                     Seu Pedido
                 </h2>
-                <button onclick="limparCarrinho()" class="text-xs font-bold text-rose-400 hover:text-rose-300 px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/25 active:scale-95">
+                <button onclick="limparCarrinho()" class="text-xs font-bold text-rose-400 hover:text-rose-300 px-3 py-1 rounded-xl bg-rose-500/10 border border-rose-500/25 active:scale-95">
                     Limpar
                 </button>
             </div>
 
             <!-- LISTA DE ITENS SELECIONADOS -->
-            <div id="listaCarrinho" class="flex-1 overflow-y-auto py-2 space-y-2.5 my-1"></div>
+            <div id="listaCarrinho" class="flex-1 overflow-y-auto py-2 space-y-2 my-1"></div>
 
             <!-- RODAPÉ TOTAL + BOTÃO PAGAR PIX -->
-            <div class="pt-3 border-t border-white/10 space-y-3 shrink-0">
-                <div class="flex items-center justify-between bg-black/60 px-4 py-3.5 rounded-2xl border border-white/10">
+            <div class="pt-2.5 border-t border-white/10 space-y-2.5 shrink-0">
+                <div class="flex items-center justify-between bg-black/60 px-4 py-3 rounded-2xl border border-white/10">
                     <div>
-                        <span class="text-xs font-bold uppercase text-slate-400 block">Total a Pagar</span>
+                        <span class="text-[11px] font-bold uppercase text-slate-400 block">Total a Pagar</span>
                         <span id="qtdItensDisplay" class="text-xs text-cyan-400 font-semibold">0 itens selecionados</span>
                     </div>
-                    <span id="totalCarrinhoDisplay" class="text-3xl font-black font-mono text-emerald-400">R$ 0,00</span>
+                    <span id="totalCarrinhoDisplay" class="text-2xl md:text-3xl font-black font-mono text-emerald-400">R$ 0,00</span>
                 </div>
 
-                <button id="btnFinalizarPix" onclick="iniciarPagamentoServicos()" disabled class="w-full py-4.5 py-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-cyan-500 to-blue-600 disabled:opacity-35 disabled:pointer-events-none text-black font-black text-lg tracking-wide shadow-xl shadow-cyan-500/25 flex items-center justify-center gap-2.5 active:scale-95 transition-all">
+                <button id="btnFinalizarPix" onclick="iniciarPagamentoServicos()" disabled class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 via-cyan-500 to-blue-600 disabled:opacity-35 disabled:pointer-events-none text-black font-black text-base md:text-lg tracking-wide shadow-xl shadow-cyan-500/25 flex items-center justify-center gap-2.5 active:scale-95 transition-all">
                     <i class="ph ph-qr-code text-2xl"></i>
                     <span>FINALIZAR NO PIX</span>
                 </button>
@@ -219,18 +219,18 @@
             </div>
 
             <div class="grid grid-cols-3 gap-2 font-mono text-2xl font-black">
-                <button onclick="digitarManual('1')" class="py-4 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">1</button>
-                <button onclick="digitarManual('2')" class="py-4 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">2</button>
-                <button onclick="digitarManual('3')" class="py-4 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">3</button>
-                <button onclick="digitarManual('4')" class="py-4 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">4</button>
-                <button onclick="digitarManual('5')" class="py-4 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">5</button>
-                <button onclick="digitarManual('6')" class="py-4 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">6</button>
-                <button onclick="digitarManual('7')" class="py-4 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">7</button>
-                <button onclick="digitarManual('8')" class="py-4 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">8</button>
-                <button onclick="digitarManual('9')" class="py-4 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">9</button>
-                <button onclick="limparManual()" class="py-4 rounded-xl bg-rose-500/20 text-rose-300 text-sm font-sans font-extrabold active:scale-95">LIMPAR</button>
-                <button onclick="digitarManual('0')" class="py-4 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">0</button>
-                <button onclick="apagarManual()" class="py-4 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center active:scale-95"><i class="ph ph-backspace"></i></button>
+                <button onclick="digitarManual('1')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">1</button>
+                <button onclick="digitarManual('2')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">2</button>
+                <button onclick="digitarManual('3')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">3</button>
+                <button onclick="digitarManual('4')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">4</button>
+                <button onclick="digitarManual('5')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">5</button>
+                <button onclick="digitarManual('6')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">6</button>
+                <button onclick="digitarManual('7')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">7</button>
+                <button onclick="digitarManual('8')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">8</button>
+                <button onclick="digitarManual('9')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">9</button>
+                <button onclick="limparManual()" class="py-3.5 rounded-xl bg-rose-500/20 text-rose-300 text-sm font-sans font-extrabold active:scale-95">LIMPAR</button>
+                <button onclick="digitarManual('0')" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95">0</button>
+                <button onclick="apagarManual()" class="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center active:scale-95"><i class="ph ph-backspace"></i></button>
             </div>
 
             <button onclick="confirmarPixManual()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-black font-black text-base shadow-xl active:scale-95">
@@ -370,7 +370,7 @@
         const API_TOTEM_URL = "https://script.google.com/macros/s/AKfycbwqYjNbtv54d5PtXQYaFORPbrF3TMrVSk3rluji7KuAjiyU3Vl06il-LJitNCie1HVmqg/exec";
 
         // =========================================================================
-        // CATÁLOGO DE SERVIÇOS, BEBIDAS E PRODUTOS
+        // CATÁLOGO DE 9 ITENS (CABE TUDO NA GRADE 3x3 SEM SCROLL)
         // =========================================================================
         const CATALOGO = [
             { id: 1, nome: "Degradê", preco: 35.00, cat: "corte", icone: "ph-scissors" },
@@ -440,14 +440,14 @@
         }
 
         // =========================================================================
-        // CATÁLOGO & CARRINHO (BOTÕES GRANDES PARA FÁCIL LEITURA)
+        // CATÁLOGO & CARRINHO (GRADE 3x3 SEM SCROLL COM LETRAS GRANDES)
         // =========================================================================
         function filtrarCategoria(cat) {
             categoriaAtual = cat;
             document.querySelectorAll(".cat-btn").forEach(btn => {
-                btn.className = "cat-btn px-5 py-3 rounded-xl text-sm font-bold bg-white/5 text-slate-300 border border-white/10";
+                btn.className = "cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10";
             });
-            document.getElementById(`cat-${cat}`).className = "cat-btn px-5 py-3 rounded-xl text-sm font-black bg-cyan-400 text-black shadow-lg shadow-cyan-500/20";
+            document.getElementById(`cat-${cat}`).className = "cat-btn px-4 py-2 rounded-xl text-xs font-black bg-cyan-400 text-black shadow-lg shadow-cyan-500/20";
             renderizarCatalogo();
         }
 
@@ -456,14 +456,14 @@
             const filtrados = categoriaAtual === "todos" ? CATALOGO : CATALOGO.filter(i => i.cat === categoriaAtual);
 
             grid.innerHTML = filtrados.map(item => `
-                <button onclick="adicionarAoCarrinho(${item.id})" class="card-tile rounded-2xl p-5 text-left flex flex-col justify-between h-36 shadow-lg">
+                <button onclick="adicionarAoCarrinho(${item.id})" class="card-tile rounded-2xl p-3.5 text-left flex flex-col justify-between h-full min-h-0 shadow-lg">
                     <div class="flex items-center justify-between w-full">
-                        <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400">
-                            <i class="ph ${item.icone} text-2xl"></i>
+                        <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400 shrink-0">
+                            <i class="ph ${item.icone} text-xl"></i>
                         </div>
-                        <span class="font-mono font-black text-xl text-emerald-400">R$ ${item.preco.toFixed(2).replace('.', ',')}</span>
+                        <span class="font-mono font-black text-lg text-emerald-400">R$ ${item.preco.toFixed(2).replace('.', ',')}</span>
                     </div>
-                    <p class="font-black text-lg md:text-xl text-white leading-tight mt-2 tracking-tight">${item.nome}</p>
+                    <p class="font-black text-base md:text-lg text-white leading-tight tracking-tight">${item.nome}</p>
                 </button>
             `).join("");
         }
@@ -502,8 +502,8 @@
             if (carrinho.length === 0) {
                 lista.innerHTML = `
                     <div class="h-full flex flex-col items-center justify-center text-slate-500 text-center px-4">
-                        <i class="ph ph-hand-tap text-5xl mb-2 text-cyan-400/40"></i>
-                        <p class="text-sm font-semibold">Toque nos serviços ao lado para somar</p>
+                        <i class="ph ph-hand-tap text-4xl mb-2 text-cyan-400/40"></i>
+                        <p class="text-xs md:text-sm font-semibold">Toque nos serviços ao lado para somar</p>
                     </div>`;
                 totalEl.innerText = "R$ 0,00";
                 qtdEl.innerText = "0 itens selecionados";
@@ -518,15 +518,15 @@
                 total += sub;
                 totalQtd += item.qtd;
                 return `
-                    <div class="bg-black/55 border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                    <div class="bg-black/55 border border-white/10 rounded-xl p-3 flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <p class="text-sm font-extrabold text-white truncate">${item.nome}</p>
                             <p class="text-xs font-mono text-cyan-300 font-bold">R$ ${sub.toFixed(2).replace('.', ',')}</p>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button onclick="alterarQtd(${item.id}, -1)" class="w-9 h-9 rounded-xl bg-white/10 font-black text-base flex items-center justify-center">-</button>
-                            <span class="w-6 text-center font-mono text-sm font-black">${item.qtd}</span>
-                            <button onclick="alterarQtd(${item.id}, 1)" class="w-9 h-9 rounded-xl bg-cyan-400 text-black font-black text-base flex items-center justify-center">+</button>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="alterarQtd(${item.id}, -1)" class="w-8 h-8 rounded-lg bg-white/10 font-black text-base flex items-center justify-center">-</button>
+                            <span class="w-5 text-center font-mono text-xs font-black">${item.qtd}</span>
+                            <button onclick="alterarQtd(${item.id}, 1)" class="w-8 h-8 rounded-lg bg-cyan-400 text-black font-black text-base flex items-center justify-center">+</button>
                         </div>
                     </div>`;
             }).join("");
